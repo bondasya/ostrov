@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Карточки: говорим по-английски</title>
+<style>
+  :root{--bg:#f4f1e8;--ink:#2b2b2b;--card:#fff;--accent:#3a8f3a;--line:#d9d3c0}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px;padding-bottom:40px;min-height:100vh}
+  .wrap{max-width:680px;margin:0 auto}
+  h1{font-size:22px;margin:4px 0 4px}
+  .sub{color:#666;font-size:14px;margin-bottom:12px}
+  .status{font-size:13px;color:#1d4a6b;margin:8px 0 12px;min-height:18px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:15px;cursor:pointer}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .bar{display:flex;justify-content:space-between;align-items:center;font-size:15px;margin-bottom:8px}
+  .prog{height:10px;background:#e3dfd0;border-radius:6px;overflow:hidden;margin-bottom:14px}
+  .prog>i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+  .scene{perspective:1200px}
+  .card{position:relative;height:340px;cursor:pointer;transform-style:preserve-3d;transition:transform .5s}
+  .card.flip{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+  .back{transform:rotateY(180deg);background:#eaf6e4}
+  .emoji{font-size:64px;line-height:1.1;margin-bottom:10px}
+  .q{font-size:28px;font-weight:700}
+  .ru{font-size:15px;color:#666;margin-top:10px}
+  .a{font-size:30px;font-weight:700;color:#1f6b1f}
+  .hint{font-size:14px;color:#777;margin-top:14px}
+  .tag{position:absolute;top:10px;left:14px;font-size:12px;color:#888;text-transform:uppercase;letter-spacing:.04em}
+  .row{display:flex;gap:10px;margin-top:20px}
+  button.act{flex:1;font-size:18px;padding:14px;border-radius:14px;border:3px solid var(--ink);background:#fff;cursor:pointer;font-weight:700;box-shadow:0 4px 0 var(--ink)}
+  button.act:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+  .good{background:#c9efc0}.again{background:#ffdcb0}
+  .small{font-size:14px;background:none;border:none;color:#555;text-decoration:underline;cursor:pointer;padding:6px}
+  .speak{position:absolute;top:8px;right:10px;font-size:22px;background:none;border:none;cursor:pointer}
+  .done{display:none;text-align:center;background:#fff;border:3px solid var(--ink);border-radius:18px;padding:30px;box-shadow:0 6px 0 var(--ink)}
+  .done .big{font-size:56px}
+  .rules{background:#fff;border:2px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px;color:#555}
+  .box{background:#fff;border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:14px}
+  .box input{font-size:18px;padding:8px 10px;border:2px solid var(--ink);border-radius:10px;width:180px;text-transform:uppercase}
+  .box button{font-size:16px;padding:9px 14px;border-radius:10px;border:2px solid var(--ink);background:#c9efc0;cursor:pointer;font-weight:700;margin-left:6px}
+  .rep h3{margin:14px 0 4px;font-size:16px}
+  .ln{padding:7px 10px;border-radius:8px;margin:4px 0;font-size:14px}
+  .ln.g{background:#dff3d8}.ln.y{background:#ffe9c7}.ln.r{background:#ffd9d4}.ln.n{background:#ececec}
+  .rep ul{margin:4px 0 8px 18px;padding:0;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>⛏️ Говорим по-английски</h1>
+  <div class="sub">Тренировка после урока 15: отвечаем целой фразой.</div>
+  <div class="status" id="status"></div>
+  <div class="rules"><b>Как играть:</b> 1) прочитай вопрос и скажи ответ вслух целой фразой; 2) нажми на карточку и проверь себя; 3) «Знаю!» — если сказал(а) так же, «Ещё раз» — если нет.</div>
+  <div class="chips" id="chips"></div>
+  <div id="main">
+    <div class="bar"><span id="count"></span><span id="stars"></span></div>
+    <div class="prog"><i id="pb"></i></div>
+    <div id="play">
+      <div class="scene"><div class="card" id="card">
+        <div class="face front"><span class="tag" id="tagF"></span><div class="emoji" id="em"></div><div class="q" id="qq"></div><div class="ru" id="rr"></div><div class="hint">Скажи ответ вслух, потом нажми на карточку</div></div>
+        <div class="face back"><span class="tag">Ответ</span><button class="speak" id="sp" title="Послушать">🔊</button><div class="emoji" id="em2"></div><div class="a" id="aa"></div><div class="ru" id="ru2"></div></div>
+      </div></div>
+      <div class="row"><button class="act again" id="again">Ещё раз 🔁</button><button class="act good" id="know">Знаю! ✅</button></div>
+      <div style="text-align:center;margin-top:10px"><button class="small" id="shuf">Перемешать</button></div>
+    </div>
+    <div class="done" id="done"><div class="big">🏆</div><h2>Все карточки этого набора пройдены!</h2><p id="doneTxt"></p><button class="act good" id="restart">Повторить всё</button></div>
+  </div>
+  <div class="box" id="codeBox" style="display:none">
+    <div style="font-size:14px;margin-bottom:8px">Чтобы результаты сохранялись в таблицу, введи код:</div>
+    <input id="codeIn" placeholder="ABC-1234" autocapitalize="characters" autocomplete="off"><button id="codeBtn">Войти</button>
+  </div>
+  <div style="text-align:center;margin-top:16px"><button class="small" id="momBtn">Отчёт для мамы</button></div>
+  <div class="box rep" id="rep" style="display:none"></div>
+</div>
+<script>
+const CARDS=[
+ {g:"Чувства",e:"😢",q:"How does he feel?",ru:"Как он себя чувствует? (грустит)",a:"He is sad."},
+ {g:"Чувства",e:"😊",q:"How does she feel?",ru:"Как она себя чувствует? (радуется)",a:"She is happy."},
+ {g:"Чувства",e:"😠",q:"How does he feel?",ru:"Как он себя чувствует? (злится)",a:"He is angry."},
+ {g:"Чувства",e:"😢",q:"Is he happy?",ru:"Он радуется? (нет, грустит)",a:"No, he is sad."},
+ {g:"Чувства",e:"😊",q:"Is she sad?",ru:"Она грустит? (нет, радуется)",a:"No, she is happy."},
+ {g:"Что я люблю",e:"🐱",q:"What animals do you like?",ru:"Какие животные тебе нравятся? (кошки)",a:"I like cats."},
+ {g:"Что я люблю",e:"🐱🐶",q:"What animals do you like?",ru:"Назови два животных: кошки и собаки",a:"I like cats and dogs."},
+ {g:"Портфель",e:"🎒",q:"What have you got in your school bag?",ru:"Что у тебя в портфеле? (ручка, тетрадь, пенал)",a:"I have got a pen, a notebook and a pencil case in my school bag."},
+ {g:"Портфель",e:"🎒✏️",q:"What have you got in your school bag?",ru:"Что у тебя в портфеле? (карандаш и книга)",a:"I have got a pencil and a book in my school bag."},
+ {g:"Портфель",e:"🎒📖",q:"What can you see in her schoolbag?",ru:"Что ты видишь в её портфеле? (книга и пенал)",a:"She has got a book and a pencil case."},
+ {g:"Портфель",e:"🎒🖊️",q:"What can you see in his schoolbag?",ru:"Что ты видишь в его портфеле? (ручка и карандаш)",a:"He has got a pen and a pencil."},
+ {g:"Портфель",e:"✏️",q:"A pencil case — what is it?",ru:"Как будет «пенал»?",a:"A pencil case."},
+ {g:"Портфель",e:"📓",q:"A notebook — what is it?",ru:"Как будет «тетрадь»?",a:"A notebook."},
+ {g:"Описываем картинку",e:"🐱🎭",q:"What do you see?",ru:"Что ты видишь? (кот танцует)",a:"I see a cat. The cat is dancing."},
+ {g:"Описываем картинку",e:"🐝🎭",q:"What is the bee doing?",ru:"Что делает пчела? (танцует на сцене)",a:"The bee is dancing on the stage."},
+ {g:"Описываем картинку",e:"🎭",q:"Where is the cat?",ru:"Где кот? (на сцене)",a:"The cat is on the stage."},
+ {g:"Описываем картинку",e:"🐶📷",q:"What is the dog doing?",ru:"Что делает собака? (фотографирует)",a:"The dog is taking photos."},
+ {g:"Описываем картинку",e:"🐶📷",q:"What has the dog got?",ru:"Что у собаки? (фотоаппарат)",a:"The dog has got a camera."},
+ {g:"Описываем картинку",e:"👀",q:"What else can you see?",ru:"Что ещё ты видишь? Назови три вещи",a:"I see a boy, a girl and a dog."},
+ {g:"Описываем картинку",e:"🐭🎩",q:"Where is the mouse? (in the hat)",ru:"Где мышка? (внутри шляпы)",a:"The mouse is in the hat."},
+ {g:"Описываем картинку",e:"🐭🎩",q:"Where is the mouse? (on the hat)",ru:"Где мышка? (сверху на шляпе)",a:"The mouse is on the hat."},
+ {g:"Алфавит",e:"🔤",q:"Spell your name: Artem",ru:"Назови все буквы имени по порядку",a:"A – R – T – E – M",r:"эй – ар – ти – и – эм",s:"ay. are. tee. ee. em."},
+ {g:"Алфавит",e:"A",q:"What is the letter?",ru:"Как называется эта буква?",a:"A",r:"читается «эй»",s:"ay"},
+ {g:"Алфавит",e:"R",q:"What is the letter?",ru:"Как называется эта буква?",a:"R",r:"читается «ар»",s:"are"},
+ {g:"Алфавит",e:"T",q:"What is the letter?",ru:"Как называется эта буква?",a:"T",r:"читается «ти»",s:"tee"},
+ {g:"Алфавит",e:"E",q:"What is the letter?",ru:"Как называется эта буква?",a:"E",r:"читается «и» (не «е»)",s:"ee"},
+ {g:"Алфавит",e:"M",q:"What is the letter?",ru:"Как называется эта буква?",a:"M",r:"читается «эм»",s:"em"},
+ {g:"Знакомство",e:"👋",q:"What is your name?",ru:"Как тебя зовут?",a:"My name is Artem."},
+ {g:"Знакомство",e:"🎂",q:"How old are you?",ru:"Сколько тебе лет?",a:"I am ten years old."}
+];
+CARDS.forEach((c,idx)=>{let h=0;const s=c.g+"|"+c.q+"|"+c.a;for(let k=0;k<s.length;k++)h=(h*31+s.charCodeAt(k))|0;c.id=(h>>>0).toString(36)});
+const GROUPS=["Все",...new Set(CARDS.map(c=>c.g))];
+const $=id=>document.getElementById(id);
+
+/* ---------- Хранение: на устройстве + в Google-таблице по коду ---------- */
+const API_URL="https://script.google.com/macros/s/AKfycbwj7v-7yBqmpD6YxNrWmc_58nB2UFWu-wYxpv2JICSXnX8PG3ymutq3CqJrDt7JX_rE/exec", APP="cards";
+const LS="cards-lesson15-v1";
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}, lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+const DEV=(()=>{let d=lsGet("wq-device");if(!d){d="d"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);lsSet("wq-device",d)}return d})();
+let R={cards:{}}, ACC=null, saveT=null;   // R.cards[id] = {o:сколько раз «знаю», n:сколько раз «ещё раз», l:'k'|'a' последний ответ, t:время}
+try{const x=JSON.parse(lsGet(LS)||"null");if(x&&x.cards)R=x}catch(e){}
+const setStatus=t=>{$("status").textContent=t};
+function mergeCards(a,b){const m={};[a,b].forEach(src=>{Object.keys(src||{}).forEach(id=>{const x=src[id];if(!x)return;if(!m[id]||(x.t||0)>(m[id].t||0))m[id]=x})});return m}
+function save(){lsSet(LS,JSON.stringify(R));if(ACC){clearTimeout(saveT);saveT=setTimeout(pushSave,800)}}
+function pushSave(){if(!ACC)return;try{fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},keepalive:true,body:JSON.stringify({code:ACC.code,device:DEV,app:APP,progress:JSON.stringify(R)})})
+  .then(r=>r.json()).then(r=>setStatus(r&&r.ok?"Сохранено в таблицу · код "+ACC.code:"Не удалось сохранить в таблицу, результаты есть на этом устройстве")).catch(()=>setStatus("Нет интернета: результаты сохранятся в таблицу позже"))}catch(e){}}
+async function apiLogin(code){
+  setStatus("Подключаюсь к таблице…");
+  let r;try{r=await (await fetch(API_URL+"?action=login&app="+APP+"&code="+encodeURIComponent(code)+"&device="+encodeURIComponent(DEV))).json()}catch(e){setStatus("Нет связи с таблицей: результаты сохраняются на этом устройстве");return false}
+  if(!r||!r.ok){const why={code:"Такого кода нет.",expired:"Срок кода закончился.",blocked:"Код отключён.",devices:"Код уже используется на максимуме устройств."}[r&&r.error]||"Сервер не ответил.";setStatus(why+" Результаты сохраняются на этом устройстве");if(r&&["code","blocked"].includes(r.error))lsDel("wq-code-cards");return false}
+  ACC={code:r.code||code};lsSet("wq-code-cards",ACC.code);
+  let srv=null;if(r.progress){try{srv=JSON.parse(r.progress)}catch(e){}}
+  const before=Object.keys((srv&&srv.cards)||{}).length;
+  R={cards:mergeCards(srv&&srv.cards,R.cards)};lsSet(LS,JSON.stringify(R));
+  if(Object.keys(R.cards).length!==before)pushSave();
+  setStatus("Результаты общие для всех устройств · код "+ACC.code);
+  $("codeBox").style.display="none";build();return true;
+}
+
+/* ---------- Игра ---------- */
+let cur="Все",deck=[],i=0,flipped=false,reviewAll=false;
+const inGroup=c=>cur==="Все"||c.g===cur;
+function build(){
+  deck=CARDS.filter(inGroup).filter(c=>reviewAll||!(R.cards[c.id]&&R.cards[c.id].l==="k"));
+  for(let k=deck.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[deck[k],deck[j]]=[deck[j],deck[k]]}
+  i=0;render();
+}
+function chips(){
+  $("chips").innerHTML="";
+  GROUPS.forEach(g=>{const b=document.createElement("button");b.className="chip"+(g===cur?" on":"");b.textContent=g;b.onclick=()=>{cur=g;reviewAll=false;chips();build()};$("chips").appendChild(b)});
+}
+function render(){
+  const all=CARDS.filter(inGroup),known=all.filter(c=>R.cards[c.id]&&R.cards[c.id].l==="k").length;
+  $("stars").textContent="⭐ знаю "+known+" из "+all.length;
+  $("pb").style.width=(all.length?known/all.length*100:0)+"%";
+  if(deck.length===0){
+    $("play").style.display="none";$("done").style.display="block";
+    $("doneTxt").textContent="Знаю "+known+" из "+all.length+". Повтори завтра: так фразы запоминаются лучше.";$("count").textContent="";return;
+  }
+  $("play").style.display="block";$("done").style.display="none";
+  if(i>=deck.length)i=0;
+  const c=deck[i];flipped=false;$("card").classList.remove("flip");
+  $("em").textContent=c.e;$("qq").textContent=c.q;$("rr").textContent=c.ru;
+  $("em2").textContent=c.e;$("aa").textContent=c.a;$("ru2").textContent=c.r||"";
+  $("tagF").textContent=c.g;
+  $("count").textContent="Осталось карточек: "+deck.length;
+}
+function answer(ok){
+  const c=deck[i];const x=R.cards[c.id]||{o:0,n:0};
+  if(ok)x.o++;else x.n++;x.l=ok?"k":"a";x.t=Date.now();R.cards[c.id]=x;save();
+  if(ok)deck.splice(i,1);else i=(i+1)%deck.length;
+  render();if($("rep").style.display!=="none")report();
+}
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+$("card").onclick=e=>{if(e.target.id==="sp")return;flipped=!flipped;$("card").classList.toggle("flip",flipped)};
+$("sp").onclick=e=>{e.stopPropagation();speak(deck[i].s||deck[i].a)};
+$("know").onclick=()=>answer(true);
+$("again").onclick=()=>answer(false);
+$("shuf").onclick=build;
+$("restart").onclick=()=>{reviewAll=true;build()};
+$("codeBtn").onclick=async()=>{const c=($("codeIn").value||"").trim().toUpperCase();if(c)await apiLogin(c)};
+
+/* ---------- Отчёт для мамы ---------- */
+function report(){
+  const st=c=>R.cards[c.id];
+  let h="<b>Что Тёма знает, а что нет</b>";
+  const trouble=[];
+  GROUPS.filter(g=>g!=="Все").forEach(g=>{
+    const cs=CARDS.filter(c=>c.g===g);
+    const k=cs.filter(c=>st(c)&&st(c).l==="k").length;
+    const a=cs.filter(c=>st(c)&&st(c).l==="a");
+    const n=cs.length-k-a.length;
+    const cls=k===cs.length?"g":(a.length?"r":(k?"y":"n"));
+    h+=`<div class="ln ${cls}"><b>${g}:</b> знает ${k} из ${cs.length}`+(a.length?`, путается ${a.length}`:"")+(n?`, ещё не пробовал ${n}`:"")+"</div>";
+    a.forEach(c=>trouble.push(c));
+  });
+  const often=CARDS.filter(c=>st(c)&&st(c).n>=2&&st(c).l==="k");
+  if(trouble.length){h+="<h3>Сейчас путается:</h3><ul>"+trouble.map(c=>`<li>${c.e.length<3?c.e+" ":""}${c.q} — <b>${c.a}</b> (ошибался раз: ${st(c).n})</li>`).join("")+"</ul>"}
+  if(often.length){h+="<h3>Выучил, но с трудом (2 и более ошибок):</h3><ul>"+often.map(c=>`<li>${c.e.length<3?c.e+" ":""}${c.q} — ${c.a}</li>`).join("")+"</ul>"}
+  if(!trouble.length&&!often.length)h+="<div style='font-size:14px;margin-top:8px'>Пока нет карточек, на которых он ошибался.</div>";
+  $("rep").innerHTML=h;
+}
+$("momBtn").onclick=()=>{const r=$("rep");if(r.style.display==="none"){report();r.style.display="block"}else r.style.display="none"};
+
+/* ---------- Старт ---------- */
+chips();build();
+(async()=>{
+  await new Promise(r=>setTimeout(r,0));
+  const c=lsGet("wq-code-cards")||lsGet("wq-code-test")||lsGet("wq-code-island");
+  if(c)apiLogin(c);
+  else{setStatus("Введи код, чтобы результаты сохранялись в таблицу");$("codeBox").style.display="block"}
+})();
+</script>
+</body>
+</html>
